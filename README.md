@@ -20,6 +20,7 @@ python3 -m configurator --designs examples --cli /path/to/solidcraft-cli
 | `--port` | `CONFIGURATOR_PORT` | `8000` |
 | `--jobs` | `CONFIGURATOR_JOBS` | `2` rebuilds at once |
 | `--timeout` | `CONFIGURATOR_TIMEOUT` | `60` seconds per rebuild |
+| `--all-params` | `CONFIGURATOR_ALL_PARAMS=1` | off: only starred parameters |
 
 There is no login, TLS or rate limit. Add them in front of the server if your network needs them.
 Only put designs you trust in the folder.
@@ -27,12 +28,13 @@ Only put designs you trust in the folder.
 ## Preparing a design
 
 - Every `.sc` file in the folder is listed by its file name.
-- A user parameter is an input if it is a plain number or text. Calculated parameters stay hidden.
-- To show only some inputs, mark them as favorites in SolidCraft.
+- Star (favorite) the parameters users may set. Unstarred ones are hidden and the API rejects them.
+- `--all-params` also allows unstarred parameters.
+- Either way, only plain numbers and text can be set. Calculated parameters stay hidden.
 - The parameter comment is the help text.
 - The design's configuration rules apply: ranges and allowed values.
 
-`examples/name-plate.sc` is built from `examples/name-plate.json`.
+`examples/name-plate.sc` is built from `examples/name-plate.json`. Its `width` and `hole_d` are starred.
 
 ## API
 

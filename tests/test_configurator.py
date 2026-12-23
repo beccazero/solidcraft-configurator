@@ -22,17 +22,19 @@ def param(name, expression, unit="mm", uses=(), favorite=False):
 class Inputs(unittest.TestCase):
     def test_only_literal_values_are_inputs(self):
         found = describe([param("a", "5 mm"), param("b", "a*2", uses=["a"]),
-                          param("c", "sqrt(4 mm)"), param("t", "HI", "text")], [])
+                          param("c", "sqrt(4 mm)"), param("t", "HI", "text")], [], all_params=True)
         self.assertEqual([i["name"] for i in found], ["a", "t"])
 
-    def test_favorites_narrow_the_list(self):
-        found = describe([param("a", "5 mm"), param("b", "1 mm", favorite=True)], [])
-        self.assertEqual([i["name"] for i in found], ["b"])
+    def test_only_starred_unless_all_params(self):
+        parameters = [param("a", "5 mm"), param("b", "1 mm", favorite=True)]
+        self.assertEqual([i["name"] for i in describe(parameters, [])], ["b"])
+        self.assertEqual([i["name"] for i in describe(parameters, [], all_params=True)], ["a", "b"])
+        self.assertEqual(describe([param("a", "5 mm")], []), [])
 
     def test_formula_bound_is_reported_not_applied(self):
         rule = {"condition": {"type": "always"}, "effect": {
             "type": "parameter_range", "parameter": "a", "minimum": "low", "maximum": "9 mm"}}
-        [item] = describe([param("a", "5 mm")], [rule])
+        [item] = describe([param("a", "5 mm", favorite=True)], [rule])
         self.assertEqual((item["min_expression"], item["max"]), ("low", 9.0))
 
     def test_number_rejects_other_units_and_formulas(self):
@@ -41,7 +43,7 @@ class Inputs(unittest.TestCase):
         self.assertIsNone(number("2*3", ""))
 
     def test_values_cannot_carry_formulas(self):
-        inputs = describe([param("a", "5 mm"), param("t", "HI", "text")], [])
+        inputs = describe([param("a", "5 mm"), param("t", "HI", "text")], [], all_params=True)
         self.assertEqual(expressions(inputs, {"a": 0.0000001, "t": "a*2"}), {"a": "0 mm", "t": "a*2"})
         for bad in ({"a": "a*2"}, {"a": True}, {"a": float("nan")}, {"zz": 1}, {"t": "x\ny"}, {"t": " "}, []):
             with self.subTest(bad=bad), self.assertRaises(InputError):
@@ -77,7 +79,7 @@ class Server(unittest.TestCase):
         status, body = self.call("/api/designs/name-plate")
         found = {p["name"]: p for p in json.loads(body)["parameters"]}
         self.assertEqual(status, 200)
-        self.assertEqual(sorted(found), ["depth", "hole_d", "thickness", "width"])
+        self.assertEqual(sorted(found), ["hole_d", "width"])
         self.assertEqual((found["width"]["min"], found["width"]["max"]), (20, 80))
         self.assertEqual(found["hole_d"]["choices"], [3, 4, 5])
 
@@ -87,6 +89,12 @@ class Server(unittest.TestCase):
         self.assertEqual((default[0], wide[0]), (200, 200))
         self.assertNotEqual(default[1], wide[1])
         self.assertEqual((EXAMPLES / "name-plate.sc").read_bytes(), saved)
+
+    def test_unstarred_needs_all_params(self):
+        self.assertEqual(self.build({"depth": 20})[0], 400)
+        opened = Designs(EXAMPLES, CLI, all_params=True)
+        self.assertIn("depth", [p["name"] for p in opened.inputs("name-plate")])
+        self.assertTrue(opened.build("name-plate", {"depth": 20}, "stl"))
 
     def test_every_format(self):
         for fmt, magic in (("3mf", b"PK"), ("step", b"ISO-10303-21")):

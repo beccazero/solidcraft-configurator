@@ -1,7 +1,7 @@
 """Reads a design's inputs and rebuilds it with solidcraft-cli.
 
-Only values a person typed are inputs: user parameters whose expression is a plain
-number or text. If any of those is marked favorite in SolidCraft, only favorites show.
+Inputs are user parameters whose expression is a plain number or text, and that are
+marked favorite (starred) in SolidCraft. With all_params, unstarred ones are inputs too.
 """
 import json
 import logging
@@ -33,17 +33,16 @@ def number(expression, unit):
     return float(m[1])
 
 
-def describe(parameters, rules):
+def describe(parameters, rules, all_params=False):
     """Turn parameters.list and config.rules replies into the public input list."""
     active = [r["effect"] for r in rules
               if r.get("enabled", True) and r["condition"]["type"] == "always"]
     inputs = []
     for p in parameters:
-        if p["source"] != "user" or p.get("uses"):
+        if p["source"] != "user" or p.get("uses") or not (all_params or p.get("favorite")):
             continue
         unit = p["unit"]
-        item = {"name": p["name"], "unit": unit, "comment": p.get("comment") or "",
-                "favorite": bool(p.get("favorite"))}
+        item = {"name": p["name"], "unit": unit, "comment": p.get("comment") or ""}
         if unit == "text":
             item.update(type="text", default=p["expression"])
         else:
@@ -66,10 +65,6 @@ def describe(parameters, rules):
                 if None not in choices:
                     item.update(type="choice", choices=choices)
         inputs.append(item)
-    if any(i["favorite"] for i in inputs):
-        inputs = [i for i in inputs if i["favorite"]]
-    for i in inputs:
-        del i["favorite"]
     return inputs
 
 
@@ -116,10 +111,11 @@ def explain(error, parameters, rules):
 class Designs:
     """The .sc files in one folder. Nothing outside that folder can be named."""
 
-    def __init__(self, folder, cli="solidcraft-cli", timeout=60):
+    def __init__(self, folder, cli="solidcraft-cli", timeout=60, all_params=False):
         self.folder = pathlib.Path(folder).resolve()
         self.cli = cli
         self.timeout = timeout
+        self.all_params = all_params
         self._cache = {}
 
     def paths(self):
@@ -158,14 +154,14 @@ class Designs:
         return self._cache[design][1:]
 
     def inputs(self, design):
-        return describe(*self._inspect(design))
+        return describe(*self._inspect(design), self.all_params)
 
     def build(self, design, values, fmt):
         """Return the rebuilt design as bytes. The design file is never written."""
         if fmt not in FORMATS:
             raise InputError(f"format must be one of {', '.join(FORMATS)}")
         parameters, rules = self._inspect(design)
-        changes = expressions(describe(parameters, rules), values)
+        changes = expressions(describe(parameters, rules, self.all_params), values)
         steps = [{"command": "parameters.change", "params": {"changes": changes}}] if changes else []
         with tempfile.TemporaryDirectory() as tmp:
             out = pathlib.Path(tmp) / f"model.{fmt}"

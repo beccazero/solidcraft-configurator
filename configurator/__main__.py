@@ -123,6 +123,8 @@ def main():
     ap.add_argument("--cli", default=env("SOLIDCRAFT_CLI", "solidcraft-cli"), help="path to solidcraft-cli")
     ap.add_argument("--jobs", type=int, default=env("CONFIGURATOR_JOBS", "2"), help="rebuilds run at once")
     ap.add_argument("--timeout", type=int, default=env("CONFIGURATOR_TIMEOUT", "60"), help="seconds per rebuild")
+    ap.add_argument("--all-params", action="store_true", default=env("CONFIGURATOR_ALL_PARAMS") == "1",
+                    help="let users set unstarred parameters too")
     args = ap.parse_args()
     if not args.designs or not os.path.isdir(args.designs):
         ap.error("--designs must name a folder")
@@ -132,7 +134,7 @@ def main():
     if args.jobs < 1:
         ap.error("--jobs must be at least 1")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    httpd = server(Designs(args.designs, os.path.abspath(cli), args.timeout), args.host, args.port, args.jobs)
+    httpd = server(Designs(args.designs, os.path.abspath(cli), args.timeout, args.all_params), args.host, args.port, args.jobs)
     print(f"http://{args.host}:{httpd.server_port}/", flush=True)
     try:
         httpd.serve_forever()

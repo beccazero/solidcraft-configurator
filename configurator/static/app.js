@@ -141,6 +141,7 @@ async function load() {
     parameters = design.parameters;
     $('fields').replaceChildren(...parameters.map(field));
     await preview(true);
+    if (id + 1 === latest && !parameters.length && !$('status').textContent) status('This design has no starred parameters.');
   } catch (error) {
     if (id === latest) status(error.message, true);
   }
