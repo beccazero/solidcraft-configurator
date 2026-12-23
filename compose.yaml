@@ -1,0 +1,13 @@
+services:
+  configurator:
+    build: .
+    image: solidcraft-configurator
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ${DESIGNS:-./examples}:/designs:ro
+    environment:
+      # 1 also allows unstarred parameters.
+      CONFIGURATOR_ALL_PARAMS: ${CONFIGURATOR_ALL_PARAMS:-0}

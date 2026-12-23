@@ -30,6 +30,23 @@ saved your designs.
 There is no login, TLS or rate limit. Add them in front of the server if your network needs them.
 Only put designs you trust in the folder.
 
+## Docker
+
+The image includes the server and `solidcraft-cli`. You don't need Bun or SolidCraft on the host.
+
+```bash
+DESIGNS=/path/to/designs docker compose up -d --build
+```
+
+| Variable | Default |
+|---|---|
+| `DESIGNS` | `./examples`, mounted read-only |
+| `PORT` | `8000`, published on all host interfaces |
+| `CONFIGURATOR_ALL_PARAMS` | `0` |
+
+The container runs as `nobody`, so the design folder and files must be world-readable. To use newer designs,
+change `SOLIDCRAFT_VERSION` and both checksums in the `Dockerfile`.
+
 ## Preparing a design
 
 - Every `.sc` file in the folder is listed by its file name.
