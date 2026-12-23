@@ -4,13 +4,18 @@ A web page and HTTP API for [SolidCraft](https://github.com/tangency-labs/solidc
 design's parameters, preview the result and download 3MF, STL or STEP. They do not get the SolidCraft editor
 or the `.sc` file.
 
-## Run
+## Build and run
 
-Needs Python 3 (tested on 3.13) and `solidcraft-cli`, at least as new as the SolidCraft that saved your designs.
+Building needs [Bun](https://bun.com) 1.5+. It produces one executable with the server and web page inside.
 
 ```bash
-python3 -m configurator --designs examples --cli /path/to/solidcraft-cli
+bun install
+bun run build
+./dist/solidcraft-configurator --designs examples --cli /path/to/solidcraft-cli
 ```
+
+The executable does not need Bun. It does need `solidcraft-cli`, at least as new as the SolidCraft that
+saved your designs.
 
 | Option | Environment variable | Default |
 |---|---|---|
@@ -48,10 +53,12 @@ curl localhost:8000/api/designs/name-plate/build -H 'Content-Type: application/j
 `values` holds only what differs from the design. Numbers are in the parameter's own unit. `format` is
 `3mf` (default), `stl` or `step`. Errors are JSON: `{"error": "..."}`.
 
-## Test
+## Develop
 
 ```bash
-SOLIDCRAFT_CLI=/path/to/solidcraft-cli python3 -m unittest
+bun run dev --designs examples --cli /path/to/solidcraft-cli   # reloads on change
+SOLIDCRAFT_CLI=/path/to/solidcraft-cli bun test
+bun run typecheck
 ```
 
-three.js is vendored in `configurator/static/vendor` (MIT, see `LICENSE-three`).
+The server is in `src/server`, the React and shadcn/ui page in `src/web`.
