@@ -1,0 +1,122 @@
+[
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "width",
+   "expression": "40 mm",
+   "unit": "mm",
+   "comment": "Plate width"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "depth",
+   "expression": "15 mm",
+   "unit": "mm",
+   "comment": "Plate depth"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "thickness",
+   "expression": "3 mm",
+   "unit": "mm",
+   "comment": "Plate thickness"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "hole_d",
+   "expression": "4 mm",
+   "unit": "mm",
+   "comment": "Hanging hole diameter"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "hole_x",
+   "expression": "width - hole_d - 2 mm",
+   "unit": "mm",
+   "comment": "Calculated, so not an input"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "width",
+   "width": "depth",
+   "height": "thickness",
+   "corner": [
+    0,
+    0,
+    0
+   ],
+   "name": "Plate"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": "hole_d",
+   "height": "thickness",
+   "base": [
+    "hole_x",
+    "depth/2",
+    0
+   ],
+   "operation": "cut",
+   "name": "Hole"
+  }
+ },
+ {
+  "command": "config.row",
+  "params": {
+   "name": "Default",
+   "reply": "short"
+  }
+ },
+ {
+  "command": "config.rule",
+  "params": {
+   "rules": [
+    {
+     "id": "range_width",
+     "name": "range_width",
+     "enabled": true,
+     "condition": {
+      "type": "always"
+     },
+     "effect": {
+      "type": "parameter_range",
+      "parameter": "width",
+      "minimum": "20 mm",
+      "maximum": "80 mm"
+     },
+     "enforce_on_edit": true
+    },
+    {
+     "id": "hole_sizes",
+     "name": "hole_sizes",
+     "enabled": true,
+     "condition": {
+      "type": "always"
+     },
+     "effect": {
+      "type": "allow_parameter_values",
+      "parameter": "hole_d",
+      "expressions": [
+       "3 mm",
+       "4 mm",
+       "5 mm"
+      ]
+     },
+     "enforce_on_edit": true
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,55 @@
+# solidcraft-configurator
+
+A web page and HTTP API for [SolidCraft](https://github.com/tangency-labs/solidcraft) designs. People set a
+design's parameters, preview the result and download 3MF, STL or STEP. They do not get the SolidCraft editor
+or the `.sc` file.
+
+## Run
+
+Needs Python 3 (tested on 3.13) and `solidcraft-cli`, at least as new as the SolidCraft that saved your designs.
+
+```bash
+python3 -m configurator --designs examples --cli /path/to/solidcraft-cli
+```
+
+| Option | Environment variable | Default |
+|---|---|---|
+| `--designs` | `CONFIGURATOR_DESIGNS` | required |
+| `--cli` | `SOLIDCRAFT_CLI` | `solidcraft-cli` |
+| `--host` | `CONFIGURATOR_HOST` | `127.0.0.1` |
+| `--port` | `CONFIGURATOR_PORT` | `8000` |
+| `--jobs` | `CONFIGURATOR_JOBS` | `2` rebuilds at once |
+| `--timeout` | `CONFIGURATOR_TIMEOUT` | `60` seconds per rebuild |
+
+There is no login, TLS or rate limit. Add them in front of the server if your network needs them.
+Only put designs you trust in the folder.
+
+## Preparing a design
+
+- Every `.sc` file in the folder is listed by its file name.
+- A user parameter is an input if it is a plain number or text. Calculated parameters stay hidden.
+- To show only some inputs, mark them as favorites in SolidCraft.
+- The parameter comment is the help text.
+- The design's configuration rules apply: ranges and allowed values.
+
+`examples/name-plate.sc` is built from `examples/name-plate.json`.
+
+## API
+
+```bash
+curl localhost:8000/api/designs
+curl localhost:8000/api/designs/name-plate
+curl localhost:8000/api/designs/name-plate/build -H 'Content-Type: application/json' \
+  -d '{"values": {"width": 60}, "format": "stl"}' -o plate.stl
+```
+
+`values` holds only what differs from the design. Numbers are in the parameter's own unit. `format` is
+`3mf` (default), `stl` or `step`. Errors are JSON: `{"error": "..."}`.
+
+## Test
+
+```bash
+SOLIDCRAFT_CLI=/path/to/solidcraft-cli python3 -m unittest
+```
+
+three.js is vendored in `configurator/static/vendor` (MIT, see `LICENSE-three`).
