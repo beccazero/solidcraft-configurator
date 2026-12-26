@@ -79,3 +79,7 @@ bun run typecheck
 ```
 
 The server is in `src/server`, the React and shadcn/ui page in `src/web`.
+
+## License
+
+MIT OR Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)).
